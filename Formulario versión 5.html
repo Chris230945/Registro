@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scient Fest - Registro</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0f172a;color:#e6eef8;margin:0; }
+    .card { background: rgba(255,255,255,0.05); padding:24px; border-radius:16px; box-shadow:0 8px 30px rgba(0,0,0,0.5); width:90%; max-width:420px; }
+    h1 { margin:0 0 20px; font-size:22px; text-align:center; }
+    label { display:block; margin-top:10px; font-size:14px; }
+    input, select { width:100%; padding:10px; margin-top:4px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:transparent; color:inherit; box-sizing:border-box; }
+    .controls { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+    button { flex:1; padding:10px; border-radius:8px; border:0; cursor:pointer; font-weight:bold; }
+    .btn-primary { background:#06b6d4; color:#04202a; }
+    .btn-secondary { background:transparent; border:1px solid rgba(255,255,255,0.3); color:#e6eef8; }
+    .btn-download { background:#22c55e; color:#042a16; display:none; }
+    .qr-area { margin-top:20px; text-align:center; }
+    .note { font-size:12px; opacity:0.8; margin-top:10px; }
+    .small { font-size:13px; color:#a8c0c7; margin-top:8px; }
+    canvas, img { max-width:100%; height:auto; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Scient Fest — Registro</h1>
+
+    <form id="regForm" autocomplete="off">
+      <label for="fullname">Nombre completo</label>
+      <input id="fullname" type="text" required placeholder="Ej. Ana Pérez" />
+
+      <label for="email">Correo electrónico</label>
+      <input id="email" type="email" required placeholder="ejemplo@correo.com" />
+
+      <label for="age">Edad</label>
+      <input id="age" type="number" min="1" max="150" required />
+
+      <label for="sex">Sexo</label>
+      <select id="sex" required>
+        <option value="">-- Selecciona --</option>
+        <option value="Femenino">Femenino</option>
+        <option value="Masculino">Masculino</option>
+        <option value="Otro">Otro</option>
+        <option value="Prefiero no decir">Prefiero no decir</option>
+      </select>
+
+      <div class="controls">
+        <button type="submit" class="btn-primary">Generar QR</button>
+        <button type="button" id="clearBtn" class="btn-secondary">Limpiar</button>
+        <button type="button" id="downloadBtn" class="btn-download">Descargar QR</button>
+      </div>
+    </form>
+
+    <div class="qr-area" id="qrArea">
+      <div id="qrContainer" class="hidden"></div>
+      <p id="qrText" class="small"></p>
+      <p class="note">Este formulario no almacena datos. El QR contiene únicamente la información capturada en el momento.</p>
+    </div>
+  </main>
+
+  <!-- Librería QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const form = document.getElementById('regForm');
+    const qrContainer = document.getElementById('qrContainer');
+    const qrText = document.getElementById('qrText');
+    const clearBtn = document.getElementById('clearBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const nombre = document.getElementById('fullname').value.trim();
+      const correo = document.getElementById('email').value.trim();
+      const edad = document.getElementById('age').value.trim();
+      const sexo = document.getElementById('sex').value;
+
+      // Texto que aparecerá al escanear el QR
+      const payload =
+`Scient Fest Registro
+Nombre: ${nombre}
+Correo: ${correo}
+Edad: ${edad}
+Sexo: ${sexo}`;
+
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: payload,
+        width: 220,
+        height: 220,
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      qrContainer.classList.remove('hidden');
+      qrText.textContent = "Escanea el QR para ver los datos ingresados.";
+      downloadBtn.style.display = "block";
+
+      form.reset();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      qrContainer.innerHTML = '';
+      qrContainer.classList.add('hidden');
+      qrText.textContent = '';
+      downloadBtn.style.display = 'none';
+      form.reset();
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const img = qrContainer.querySelector('img') || qrContainer.querySelector('canvas');
+      if(!img) return;
+      let dataUrl = img.tagName.toLowerCase() === 'canvas' ? img.toDataURL('image/png') : img.src;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'ScientFest_QR.png';
+      a.click();
+    });
+  </script>
+</body>
+</html>
